@@ -5,6 +5,10 @@ import {
   verifyWebhookSignature,
 } from "@/lib/meta/webhook";
 import { processInstagramWebhook } from "@/lib/queue/process-webhook";
+import {
+  isFacebookPagePayload,
+  normalizeFacebookPagePayload,
+} from "@/lib/facebook/webhook";
 
 
 export async function GET(request: NextRequest) {
@@ -62,7 +66,17 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    await processInstagramWebhook({ payload: payload as Parameters<typeof parseCommentEvents>[0], provider: 'META' });
+    // Facebook Pages share this endpoint (same Meta app); their events are
+    // reshaped into the Instagram payload format and tagged FACEBOOK so they
+    // only ever match connected Pages.
+    if (isFacebookPagePayload(payload)) {
+      await processInstagramWebhook({
+        payload: normalizeFacebookPagePayload(payload as Parameters<typeof normalizeFacebookPagePayload>[0]),
+        provider: 'FACEBOOK',
+      });
+    } else {
+      await processInstagramWebhook({ payload: payload as Parameters<typeof parseCommentEvents>[0], provider: 'META' });
+    }
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ success: false, error: 'Webhook processing failed' }, { status: 500 });

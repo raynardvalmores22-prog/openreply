@@ -643,7 +643,9 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
         recipientId: commenterId,
       });
       sendFollowPrompt =
-        accessToken.provider === "ZERNIO"
+        // Only Instagram (direct) can confirm a follow; elsewhere an unknown
+        // status must not trap people behind the follow prompt.
+        accessToken.provider !== "META"
           ? alreadyFollows === false
           : alreadyFollows !== true;
     }
@@ -1409,7 +1411,9 @@ async function processMessage(job: Job<ProcessMessageJob>): Promise<void> {
         recipientId: senderId,
       });
       sendFollowPrompt =
-        accessToken.provider === "ZERNIO"
+        // Only Instagram (direct) can confirm a follow; elsewhere an unknown
+        // status must not trap people behind the follow prompt.
+        accessToken.provider !== "META"
           ? follows === false
           : follows !== true;
     }

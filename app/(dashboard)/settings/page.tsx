@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import type { AccountOption } from "@/components/account-select";
 import { ZernioConnection } from "@/components/zernio-connection";
 import { InstagramConnectNotice } from "@/components/instagram-connect-notice";
+import { FacebookPageConnection } from "@/components/facebook-page-connection";
 
 interface SettingsData {
   workspace: {
@@ -21,7 +22,7 @@ interface SettingsData {
   } | null;
   instagramAccounts: Array<
     AccountOption & {
-      provider?: "META" | "ZERNIO";
+      provider?: "META" | "ZERNIO" | "FACEBOOK";
       tokenExpiresAt: string | null;
       webhookSubscribed: boolean;
     }
@@ -196,10 +197,10 @@ export default function SettingsPage() {
               >
                 <div>
                   <p className="text-sm font-semibold text-foreground">
-                    @{account.username}
+                    {account.provider === "FACEBOOK" ? account.username : `@${account.username}`}
                   </p>
                   <p className="mt-1 text-xs text-muted">
-                    {account.provider === "ZERNIO" ? t("Connected via Zernio") : <>{t("Token expires")}{" "}
+                    {account.provider === "FACEBOOK" ? "Facebook Page (token does not expire)" : account.provider === "ZERNIO" ? t("Connected via Zernio") : <>{t("Token expires")}{" "}
                     {account.tokenExpiresAt
                       ? new Date(account.tokenExpiresAt).toLocaleDateString(locale)
                       : t("not available")}</>}{" "}
@@ -229,6 +230,10 @@ export default function SettingsPage() {
           </a>
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <FacebookPageConnection onConnected={() => window.location.replace("/settings")} />
+      </Suspense>
 
       <section className="panel rounded p-4 sm:p-6">
         <h2 className="text-base font-semibold mb-6">{t("Team")}</h2>

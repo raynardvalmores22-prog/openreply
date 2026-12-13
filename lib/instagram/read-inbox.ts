@@ -1,4 +1,5 @@
 import * as meta from "@/lib/meta/client";
+import * as fb from "@/lib/facebook/client";
 import { zernioRequest } from "@/lib/zernio/client";
 import type { InstagramContext } from "./context";
 
@@ -11,6 +12,8 @@ export async function getConversations({
 }): Promise<meta.InstagramConversation[]> {
   if (context.provider === "META")
     return meta.getConversations(context.accessToken, igUserId);
+  if (context.provider === "FACEBOOK")
+    return fb.getPageConversations(context.accessToken, context.pageId);
   const result = await zernioRequest<{
     data: {
       id: string;
@@ -48,6 +51,8 @@ export async function getConversationMessages({
 }): Promise<meta.InstagramMessage[]> {
   if (context.provider === "META")
     return meta.getConversationMessages(context.accessToken, conversationId);
+  if (context.provider === "FACEBOOK")
+    return fb.getPageConversationMessages(context.accessToken, conversationId);
   const result = await zernioRequest<{
     messages: {
       id: string;

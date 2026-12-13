@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import * as meta from "@/lib/meta/client";
+import * as fb from "@/lib/facebook/client";
 import {
   zernioRequest,
   ZernioApiError,
@@ -93,6 +94,8 @@ export async function sendPrivateReply({
       commentId,
       message
     );
+  if (context.provider === "FACEBOOK")
+    return fb.sendPrivateReply(context.accessToken, context.pageId, commentId, message);
   return sendZernioMessage({ context, commentId, postId, text: message });
 }
 
@@ -117,6 +120,15 @@ export async function sendPrivateReplyWithButton({
     return meta.sendPrivateReplyWithButton(
       context.accessToken,
       instagramAccountId,
+      commentId,
+      text,
+      buttonTitle,
+      payload
+    );
+  if (context.provider === "FACEBOOK")
+    return fb.sendPrivateReplyWithButton(
+      context.accessToken,
+      context.pageId,
       commentId,
       text,
       buttonTitle,
@@ -155,6 +167,15 @@ export async function sendDirectMessageWithButton({
       buttonTitle,
       payload
     );
+  if (context.provider === "FACEBOOK")
+    return fb.sendDirectMessageWithButton(
+      context.accessToken,
+      context.pageId,
+      userId,
+      text,
+      buttonTitle,
+      payload
+    );
   return sendZernioMessage({
     context,
     recipientId: userId,
@@ -186,6 +207,14 @@ export async function sendPrivateReplyWithLinkButton({
       text,
       buttons
     );
+  if (context.provider === "FACEBOOK")
+    return fb.sendPrivateReplyWithLinkButton(
+      context.accessToken,
+      context.pageId,
+      commentId,
+      text,
+      buttons
+    );
   return sendZernioMessage({
     context,
     commentId,
@@ -213,6 +242,8 @@ export async function sendDirectMessage({
       userId,
       message
     );
+  if (context.provider === "FACEBOOK")
+    return fb.sendDirectMessage(context.accessToken, context.pageId, userId, message);
   return sendZernioMessage({ context, recipientId: userId, text: message });
 }
 
@@ -233,6 +264,14 @@ export async function sendDirectMessageWithLinkButton({
     return meta.sendDirectMessageWithLinkButton(
       context.accessToken,
       instagramAccountId,
+      userId,
+      text,
+      buttons
+    );
+  if (context.provider === "FACEBOOK")
+    return fb.sendDirectMessageWithLinkButton(
+      context.accessToken,
+      context.pageId,
       userId,
       text,
       buttons
@@ -258,6 +297,8 @@ export async function sendCommentReply({
 }) {
   if (context.provider === "META")
     return meta.sendCommentReply(context.accessToken, commentId, message);
+  if (context.provider === "FACEBOOK")
+    return fb.sendCommentReply(context.accessToken, commentId, message);
   const result = await zernioRequest<{ data: { commentId: string } }>({
     apiKey: context.apiKey,
     path: `/inbox/comments/${encodeURIComponent(postId ?? commentId)}`,

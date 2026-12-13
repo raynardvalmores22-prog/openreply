@@ -11,6 +11,8 @@ export async function getUserFollowStatus({
 }): Promise<boolean | null> {
   if (context.provider === "META")
     return meta.getUserFollowStatus(context.accessToken, recipientId);
+  // Facebook does not expose whether a person likes/follows the Page.
+  if (context.provider === "FACEBOOK") return null;
   try {
     const result = await zernioRequest<{ isFollower: boolean | null }>({
       apiKey: context.apiKey,
@@ -33,6 +35,8 @@ export async function getMediaInsights({
 }): Promise<meta.InstagramMediaInsights> {
   if (context.provider === "META")
     return meta.getMediaInsights(context.accessToken, mediaId, metrics);
+  if (context.provider === "FACEBOOK")
+    throw new meta.PermissionError("Post insights are not available for Facebook Pages");
   const result = await zernioRequest<{
     platformAnalytics?: {
       platformPostId: string;

@@ -1,4 +1,5 @@
 import * as meta from "@/lib/meta/client";
+import * as fb from "@/lib/facebook/client";
 import { zernioRequest } from "@/lib/zernio/client";
 import type { InstagramContext } from "./context";
 
@@ -28,6 +29,8 @@ export async function getRecentMediaComments({
       sinceMs,
       max
     );
+  if (context.provider === "FACEBOOK")
+    return fb.getRecentPostComments(context.accessToken, mediaId, sinceMs, max);
   const results: meta.InstagramComment[] = [];
   const seen = new Set<string>();
   let cursor: string | undefined;
@@ -71,6 +74,8 @@ export async function getUserMedia({
 }): Promise<meta.InstagramMedia[]> {
   if (context.provider === "META")
     return meta.getUserMedia(context.accessToken, limit);
+  if (context.provider === "FACEBOOK")
+    return fb.getPagePosts(context.accessToken, context.pageId, limit);
   const result = await zernioRequest<{
     posts: {
       id: string;
@@ -115,6 +120,8 @@ export async function getAllUserMedia({
   context: InstagramContext;
   max?: number;
 }) {
+  if (context.provider === "FACEBOOK")
+    return fb.getPagePosts(context.accessToken, context.pageId, max);
   return context.provider === "META"
     ? meta.getAllUserMedia(context.accessToken, max)
     : getUserMedia({ context, limit: max });
@@ -126,6 +133,8 @@ export async function getUserInfo({
   context: InstagramContext;
 }): Promise<meta.InstagramUser> {
   if (context.provider === "META") return meta.getUserInfo(context.accessToken);
+  if (context.provider === "FACEBOOK")
+    return fb.getPageInfo(context.accessToken, context.pageId);
   const result = await zernioRequest<{
     accounts: {
       _id: string;

@@ -87,7 +87,7 @@ export interface OverviewResponse {
     interactions: number;
   };
   posts: OverviewPost[];
-  provider?: "META" | "ZERNIO";
+  provider?: "META" | "ZERNIO" | "FACEBOOK";
   limitations?: string[];
 }
 
@@ -251,7 +251,11 @@ export async function GET(request: NextRequest) {
               "Post reporting covers the 25 most recent Instagram posts.",
               "Insights and follower history require the Zernio Analytics add-on and reflect its last sync. Missing metrics remain unavailable.",
             ]
-          : [],
+          : account.provider === "FACEBOOK"
+            ? [
+                "Facebook Page reporting shows posts and campaign DM numbers only. Post insights and follower history are not collected for Pages.",
+              ]
+            : [],
       truncated,
       insightsAvailable: insightsAvailable && !permissionDenied,
       followers,

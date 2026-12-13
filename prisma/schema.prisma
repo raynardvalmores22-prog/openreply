@@ -401,6 +401,8 @@ enum OperationalEventLevel {
 enum InstagramProvider {
   META
   ZERNIO
+  /// A Facebook Page: instagramId holds the Page ID, accessToken the Page token.
+  FACEBOOK
 }
 
 model ZernioConnection {
