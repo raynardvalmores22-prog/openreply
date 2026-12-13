@@ -401,10 +401,15 @@ export function getFacebookAuthorizationUrl(
   redirectUri: string,
   state: string
 ): string {
+  // Apps using Facebook Login for Business ignore `scope` and only grant
+  // what a saved login configuration lists, so prefer its config_id.
+  const configId = process.env.FACEBOOK_LOGIN_CONFIG_ID;
   const params = new URLSearchParams({
     client_id: requireEnv("FACEBOOK_APP_ID"),
     redirect_uri: redirectUri,
-    scope: FACEBOOK_PAGE_SCOPES.join(","),
+    ...(configId
+      ? { config_id: configId }
+      : { scope: FACEBOOK_PAGE_SCOPES.join(",") }),
     response_type: "code",
     state,
   });
