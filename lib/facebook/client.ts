@@ -33,7 +33,6 @@ export const FACEBOOK_PAGE_SCOPES = [
   "pages_read_engagement",
   "pages_read_user_content",
   "pages_manage_engagement",
-  "business_management",
 ];
 
 /** Page webhook fields: comments arrive on `feed`, DMs/taps on the rest. */
