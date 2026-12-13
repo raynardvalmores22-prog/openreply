@@ -463,7 +463,47 @@ export async function getManagedPages(
   const page: { data?: ManagedPage[] } = await handleResponse(
     await fetch(url.toString())
   );
-  return page.data ?? [];
+  if (page.data?.length) return page.data;
+  return getGrantedPages(userToken);
+}
+
+/**
+ * Facebook Login for Business can grant Pages that /me/accounts does not list
+ * (e.g. Pages in a business portfolio or the new Pages experience). The token's
+ * granular scopes still name them, so read the Page ids from there and fetch
+ * each Page's token directly.
+ */
+async function getGrantedPages(userToken: string): Promise<ManagedPage[]> {
+  const debugUrl = new URL(`${graphBase()}/debug_token`);
+  debugUrl.searchParams.set("input_token", userToken);
+  debugUrl.searchParams.set(
+    "access_token",
+    `${requireEnv("FACEBOOK_APP_ID")}|${requireEnv("FACEBOOK_APP_SECRET")}`
+  );
+  const debug: {
+    data?: { granular_scopes?: { scope: string; target_ids?: string[] }[] };
+  } = await handleResponse(await fetch(debugUrl.toString()));
+
+  const ids = new Set<string>();
+  for (const grant of debug.data?.granular_scopes ?? []) {
+    if (grant.scope === "pages_messaging" || grant.scope === "pages_show_list") {
+      for (const id of grant.target_ids ?? []) ids.add(id);
+    }
+  }
+
+  const pages: ManagedPage[] = [];
+  for (const id of ids) {
+    const url = new URL(`${graphBase()}/${id}`);
+    url.searchParams.set("fields", "id,name,username,access_token");
+    url.searchParams.set("access_token", userToken);
+    try {
+      const page: ManagedPage = await handleResponse(await fetch(url.toString()));
+      if (page.access_token) pages.push(page);
+    } catch (error) {
+      console.warn("[Facebook Connect] Could not read granted Page", id, error);
+    }
+  }
+  return pages;
 }
 
 export async function subscribePageToWebhooks(
